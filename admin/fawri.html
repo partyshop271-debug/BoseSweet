@@ -84,7 +84,18 @@
                             <i class="fa-solid fa-plus"></i> إضافة قطعة فورية
                         </button>
                     </div>
-                    <div id="fw-list"></div>
+                    <div id="fw-morning-wrap" class="adm-mt-16">
+                        <button type="button" class="adm-btn adm-btn-primary" id="fw-morning-toggle"><i class="fa-solid fa-sun"></i> كميات النهارده (كل الأصناف مرة واحدة)</button>
+                        <div id="fw-morning" style="display:none; margin-top:12px;">
+                            <p style="margin:0 0 10px;">اكتبي كام قطعة جاهزة النهارده من كل صنف. اللي تسيبيه صفر هيفضل مقفول ومش هيظهر للعملاء.</p>
+                            <div id="fw-morning-rows"></div>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+                                <button type="button" class="adm-btn adm-btn-primary" id="fw-morning-save"><i class="fa-solid fa-floppy-disk"></i> حفظ الكميات</button>
+                                <button type="button" class="adm-btn adm-btn-danger" id="fw-morning-clear"><i class="fa-solid fa-ban"></i> قفل كل الأصناف</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="fw-list" class="adm-mt-16"></div>
                 </div>
 
                 <!-- نموذج إضافة/تعديل -->
