@@ -240,11 +240,79 @@
         }
     }
 
+
+    /* ---------------------- كميات الصبح (كل الأصناف مرة واحدة) ---------------------- */
+
+    function renderMorning() {
+        var box = $("fw-morning-rows");
+        if (!box) return;
+        box.innerHTML = products.map(function (p) {
+            var img = (p.images && p.images[0]) || "";
+            var name = p.title + (p.flavor_name ? " - " + p.flavor_name : "");
+            return '<div data-mid="' + e(p.id) + '" style="display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid rgba(0,0,0,.06);">' +
+                '<span style="flex:1; min-width:140px;">' + e(name) + (img ? "" : ' <small style="color:#a63855;">(من غير صورة)</small>') + '</span>' +
+                '<small>' + Math.round(p.price || 0) + ' ج</small>' +
+                '<input type="number" min="0" step="1" class="adm-input" style="width:90px;" data-mqty value="' + (Number(p.stock_quantity) || 0) + '" aria-label="كمية ' + e(name) + '">' +
+                '</div>';
+        }).join("");
+    }
+
+    async function saveMorning() {
+        var btn = $("fw-morning-save");
+        btn.disabled = true;
+        var skipped = [];
+        try {
+            var rows = $("fw-morning-rows").querySelectorAll("[data-mid]");
+            var jobs = [];
+            rows.forEach(function (row) {
+                var id = row.getAttribute("data-mid");
+                var p = products.filter(function (x) { return x.id === id; })[0];
+                if (!p) return;
+                var qty = parseInt(row.querySelector("[data-mqty]").value, 10);
+                if (!isFinite(qty) || qty < 0) qty = 0;
+                var cur = Number(p.stock_quantity) || 0;
+                if (qty === cur) return;
+                if (qty > 0 && !(p.images && p.images[0])) { skipped.push(p.title + (p.flavor_name ? " - " + p.flavor_name : "")); return; }
+                jobs.push(client.from("products").update({ stock_quantity: qty, is_available: qty > 0, updated_at: new Date().toISOString() }).eq("id", id));
+            });
+            var results = await Promise.all(jobs);
+            var failed = results.filter(function (r) { return r && r.error; });
+            if (failed.length) throw failed[0].error;
+            UI.showToast(jobs.length ? "اتحفظت كميات النهارده ✅" : "مفيش حاجة اتغيرت");
+            if (skipped.length) UI.showToast("لسه محتاجة صورة قبل ما تفتحي: " + skipped.join("، "), "error");
+            await loadProducts();
+            renderMorning();
+        } catch (err) {
+            console.error(err);
+            UI.showToast("مقدرناش نحفظ الكميات: " + (err.message || "خطأ غير معروف"), "error");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function clearAll() {
+        var ok = await UI.confirmAction({ title: "قفل كل الأصناف؟", message: "كل الأصناف هتبقى كميتها صفر ومش هتظهر للعملاء لحد ما تكتبي كميات جديدة.", confirmLabel: "قفل الكل", danger: true });
+        if (!ok) return;
+        var res = await client.from("products").update({ stock_quantity: 0, is_available: false, updated_at: new Date().toISOString() }).like("id", "fawri-%");
+        if (res.error) { UI.showToast("مقدرناش نقفل: " + res.error.message, "error"); return; }
+        UI.showToast("اتقفلت كل الأصناف");
+        await loadProducts();
+        renderMorning();
+    }
+
     /* ---------------------- تشغيل ---------------------- */
 
     async function init() {
         $("fw-save-settings").addEventListener("click", saveSettings);
         $("fw-new-btn").addEventListener("click", function () { openForm(null); });
+        $("fw-morning-toggle").addEventListener("click", function () {
+            var m = $("fw-morning");
+            var show = m.style.display === "none";
+            if (show) renderMorning();
+            m.style.display = show ? "" : "none";
+        });
+        $("fw-morning-save").addEventListener("click", saveMorning);
+        $("fw-morning-clear").addEventListener("click", clearAll);
         $("fw-f-cancel").addEventListener("click", closeForm);
         $("fw-f-save").addEventListener("click", saveForm);
         $("fw-list").addEventListener("click", onListClick);
