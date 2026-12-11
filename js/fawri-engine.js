@@ -57,6 +57,12 @@
                 if (part && out.indexOf(part) === -1) out.push(part);
             });
         });
+        // 🍓 [نكهات النهارده]: لو الأدمن حدد النكهات الجاهزة النهارده (options.todayFlavors) نعرض دي بس، وإلا نعرض كل النكهات.
+        var today = p.options && p.options.todayFlavors;
+        if (Array.isArray(today) && today.length) {
+            var only = out.filter(function (x) { return today.indexOf(x) !== -1; });
+            if (only.length) return only;
+        }
         return out;
     }
     function maxQtyFor(p) {
@@ -194,7 +200,14 @@
         var topsHTML = "";
         if (multi) {
             var mlabel = esc((p.options && p.options.toppingsLabel) || "اختاري النكهات");
-            topsHTML = '<p class="fw-opt-label">' + mlabel + ' <span class="fw-opt-hint">(تقدري تختاري أكتر من نكهة)</span></p><div class="fw-flavors" role="group" aria-label="' + mlabel + '">' +
+            // التلميح بيتغير على حسب المتاح: قطعة واحدة = نكهة واحدة، ونكهة واحدة جاهزة = من غير تلميح.
+            var flavorHint = "";
+            if (tops.length > 1) {
+                flavorHint = max > 1
+                    ? ' <span class="fw-opt-hint">(تقدري تختاري أكتر من نكهة، المتاح ' + max + ' قطع)</span>'
+                    : ' <span class="fw-opt-hint">(باقي قطعة واحدة بس، اختاري نكهتها)</span>';
+            }
+            topsHTML = '<p class="fw-opt-label">' + mlabel + flavorHint + '</p><div class="fw-flavors" role="group" aria-label="' + mlabel + '">' +
                 tops.map(function (f) {
                     var n = st.picks[f] || 0;
                     return '<div class="fw-flavor' + (n ? " is-picked" : "") + '"><span class="fw-flavor-name">' + esc(f) + '</span>' +
