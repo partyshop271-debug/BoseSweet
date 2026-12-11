@@ -258,6 +258,42 @@
         return p.title + (p.flavor_name ? " - " + p.flavor_name : "");
     }
 
+    function defaultQty() {
+        var n = parseInt(($("fw-morning-default") || {}).value, 10);
+        return (isFinite(n) && n > 0) ? n : 5;
+    }
+
+    var LAST_KEY = "boseFawriLastReady";
+    function saveSnapshot() {
+        try {
+            var map = {};
+            products.forEach(function (p) { var q = Number(p.stock_quantity) || 0; if (q > 0) map[p.id] = q; });
+            if (Object.keys(map).length) localStorage.setItem(LAST_KEY, JSON.stringify(map));
+        } catch (err) { /* مش مشكلة لو المتصفح مانع التخزين */ }
+    }
+
+    var tileStyle = "border:1.5px solid rgba(0,0,0,.14); border-radius:12px; padding:8px 6px; text-align:center; background:#fff; color:#3b2a2a; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;";
+    var tileOnStyle = "border:2px solid #d94f6f; background:#ffe9ef; font-weight:700;";
+
+    function tileHTML(p) {
+        var q = Number(p.stock_quantity) || 0;
+        var on = q > 0;
+        var label = p.flavor_name || p.title;
+        var price = '<small style="opacity:.65;">' + Math.round(p.price || 0) + ' ج</small>';
+        var noImg = (p.images && p.images[0]) ? "" : '<small style="color:#a63855;">من غير صورة</small>';
+        if (!on) {
+            return '<button type="button" data-mid="' + e(p.id) + '" data-mact="toggle" style="' + tileStyle + ' cursor:pointer; font:inherit;">' +
+                '<span>' + e(label) + '</span>' + price + noImg + '</button>';
+        }
+        return '<div data-mid="' + e(p.id) + '" style="' + tileStyle + tileOnStyle + '">' +
+            '<span>' + e(label) + '</span>' +
+            '<div style="display:flex; align-items:center; gap:10px;">' +
+            '<button type="button" data-mact="minus" aria-label="نقّصي" style="width:34px;height:34px;border-radius:50%;border:1px solid #d94f6f;background:#fff;font-size:18px;cursor:pointer;">−</button>' +
+            '<strong style="min-width:22px;font-size:16px;">' + q + '</strong>' +
+            '<button type="button" data-mact="plus" aria-label="زوّدي" style="width:34px;height:34px;border-radius:50%;border:1px solid #d94f6f;background:#fff;font-size:18px;cursor:pointer;">+</button>' +
+            '</div></div>';
+    }
+
     function renderMorning() {
         var box = $("fw-morning-rows");
         if (!box) return;
@@ -274,52 +310,72 @@
             var items = map[g].filter(function (p) { return !q || rowName(p).indexOf(q) !== -1; });
             if (!items.length) return;
             var ready = items.filter(function (p) { return (Number(p.stock_quantity) || 0) > 0; }).length;
-            html += '<details style="margin:6px 0; border:1px solid rgba(0,0,0,.08); border-radius:10px; padding:6px 10px;"' + ((q || ready) ? " open" : "") + '>' +
-                '<summary style="cursor:pointer; font-weight:700;">' + e(g) + ' <small>(' + items.length + ' صنف' + (ready ? "، جاهز منهم " + ready : "") + ')</small></summary>' +
-                items.map(function (p) {
-                    var img = (p.images && p.images[0]) || "";
-                    return '<div data-mid="' + e(p.id) + '" style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:6px 0; border-bottom:1px solid rgba(0,0,0,.06);">' +
-                        '<span style="flex:1; min-width:140px;">' + e(rowName(p)) + (img ? "" : ' <small style="color:#a63855;">(من غير صورة)</small>') + '</span>' +
-                        '<small>' + Math.round(p.price || 0) + ' ج</small>' +
-                        '<input type="number" min="0" step="1" class="adm-input" style="width:90px;" data-mqty value="' + (Number(p.stock_quantity) || 0) + '" aria-label="كمية ' + e(rowName(p)) + '">' +
-                        '</div>';
-                }).join("") + '</details>';
+            var titles = [];
+            items.forEach(function (p) { if (titles.indexOf(p.title) === -1) titles.push(p.title); });
+            var inner = titles.map(function (t) {
+                var part = items.filter(function (p) { return p.title === t; });
+                return (titles.length > 1 ? '<p style="margin:10px 0 6px; font-weight:700; opacity:.8;">' + e(t) + '</p>' : "") +
+                    '<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px;">' + part.map(tileHTML).join("") + '</div>';
+            }).join("");
+            html += '<details style="margin:8px 0; border:1px solid rgba(0,0,0,.1); border-radius:12px; padding:8px 10px;"' + ((q || ready) ? " open" : "") + '>' +
+                '<summary style="cursor:pointer; font-weight:700;">' + e(g) + ' <small>(' + items.length + ' صنف' + (ready ? "، جاهز منهم " + ready : "") + ')</small></summary>' + inner + '</details>';
         });
         box.innerHTML = html || "<p>مفيش أصناف بالاسم ده.</p>";
     }
 
-    async function saveMorning() {
-        var btn = $("fw-morning-save");
-        btn.disabled = true;
-        var skipped = [];
-        try {
-            var rows = $("fw-morning-rows").querySelectorAll("[data-mid]");
-            var jobs = [];
-            rows.forEach(function (row) {
-                var id = row.getAttribute("data-mid");
-                var p = products.filter(function (x) { return x.id === id; })[0];
-                if (!p) return;
-                var qty = parseInt(row.querySelector("[data-mqty]").value, 10);
-                if (!isFinite(qty) || qty < 0) qty = 0;
-                var cur = Number(p.stock_quantity) || 0;
-                if (qty === cur) return;
-                if (qty > 0 && !(p.images && p.images[0])) { skipped.push(rowName(p) + " (محتاج صورة)"); return; }
-                jobs.push(client.from("products").update({ stock_quantity: qty, is_available: qty > 0, updated_at: new Date().toISOString() }).eq("id", id));
-            });
-            var results = await Promise.all(jobs);
-            var failed = results.filter(function (r) { return r && r.error; });
-            if (failed.length) throw failed[0].error;
-            UI.showToast(jobs.length ? "اتحفظت كميات النهارده ✅" : "مفيش حاجة اتغيرت");
-            if (skipped.length) UI.showToast("ما اتحفظش: " + skipped.join("، "), "error");
-            await loadProducts();
+    // يحفظ الكمية فورًا (من غير زرار حفظ). لو فشل بنرجّع الرقم القديم.
+    async function setStock(id, qty) {
+        var p = products.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        if (qty < 0) qty = 0;
+        if (qty > 0 && !(p.images && p.images[0])) { UI.showToast("«" + rowName(p) + "» محتاج صورة الأول", "error"); return; }
+        var old = Number(p.stock_quantity) || 0;
+        p.stock_quantity = qty; p.is_available = qty > 0;
+        renderMorning();
+        var res = await client.from("products").update({ stock_quantity: qty, is_available: qty > 0, updated_at: new Date().toISOString() }).eq("id", id);
+        if (res.error) {
+            p.stock_quantity = old; p.is_available = old > 0;
             renderMorning();
-            renderList();
-        } catch (err) {
-            console.error(err);
-            UI.showToast("مقدرناش نحفظ الكميات: " + (err.message || "خطأ غير معروف"), "error");
-        } finally {
-            btn.disabled = false;
+            UI.showToast("مقدرناش نحفظ: " + res.error.message, "error");
+            return;
         }
+        saveSnapshot();
+        renderList();
+    }
+
+    function onMorningClick(ev) {
+        var btn = ev.target.closest("[data-mact]");
+        if (!btn) return;
+        var holder = btn.closest("[data-mid]");
+        if (!holder) return;
+        var id = holder.getAttribute("data-mid");
+        var p = products.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        var cur = Number(p.stock_quantity) || 0;
+        var act = btn.getAttribute("data-mact");
+        if (act === "toggle") setStock(id, defaultQty());
+        else if (act === "plus") setStock(id, cur + 1);
+        else if (act === "minus") setStock(id, cur - 1);
+    }
+
+    async function repeatLast() {
+        var map = null;
+        try { map = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (err) { map = null; }
+        if (!map || !Object.keys(map).length) { UI.showToast("مفيش كميات محفوظة من آخر مرة", "error"); return; }
+        var jobs = [], skipped = 0;
+        Object.keys(map).forEach(function (id) {
+            var p = products.filter(function (x) { return x.id === id; })[0];
+            if (!p) return;
+            if (!(p.images && p.images[0])) { skipped++; return; }
+            jobs.push(client.from("products").update({ stock_quantity: map[id], is_available: true, updated_at: new Date().toISOString() }).eq("id", id));
+        });
+        var results = await Promise.all(jobs);
+        var failed = results.filter(function (r) { return r && r.error; });
+        if (failed.length) { UI.showToast("حصلت مشكلة: " + failed[0].error.message, "error"); }
+        else { UI.showToast("اتكررت كميات آخر مرة ✅" + (skipped ? " (" + skipped + " من غير صورة اتخطوا)" : "")); }
+        await loadProducts();
+        renderMorning();
+        renderList();
     }
 
     async function clearAll() {
@@ -343,7 +399,8 @@
             if (show) renderMorning();
             m.style.display = show ? "" : "none";
         });
-        $("fw-morning-save").addEventListener("click", saveMorning);
+        $("fw-morning-repeat").addEventListener("click", repeatLast);
+        $("fw-morning-rows").addEventListener("click", onMorningClick);
         $("fw-morning-search").addEventListener("input", renderMorning);
         $("fw-morning-clear").addEventListener("click", clearAll);
         $("fw-f-cancel").addEventListener("click", closeForm);
