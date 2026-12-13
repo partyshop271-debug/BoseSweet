@@ -1544,6 +1544,11 @@
         //    (نفس الاستثناءات اللي كانت في الـ onclick الأصلي بالظبط)
         const standardCard = e.target.closest(".product-card-unified");
         if (standardCard) {
+            // 🛡️ [إصلاح - اختيار النكهة كان بيعمل ريفرش]: كارت صفحة المنتج نفسها
+            // مينفعش يودّي لصفحة المنتج؛ كان أي ضغطة على زرار نكهة/خانة الحساسية/صورة
+            // بتعيد تحميل الصفحة وتمسح الاختيار. (كروت المقترحات تحت بره العنصر ده فشغالة زي ما هي)
+            if (standardCard.closest("#bose-product-page-root")) return;
+
             if (
                 e.target.closest(".product-card-qty-wrapper") ||
                 e.target.closest(".btn-add-to-cart") ||
