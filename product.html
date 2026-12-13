@@ -69,7 +69,7 @@
     <script src="js/season-themes.js?v=2026_production_v1.0" defer></script>
     <script src="js/season-theme-engine.js?v=2026_production_v1.0" defer></script>
     <script src="js/phone-utils.js?v=1" defer></script>
-    <script src="js/core-engine.js?v=2028_production_v63.10" defer></script>
+    <script src="js/core-engine.js?v=2028_production_v63.11" defer></script>
     <script src="js/user-interest.js?v=2" defer></script>
     <script src="js/gift-detail.js?v=3" defer></script>
     <script src="js/reviews-widget.js?v=2026_production_v1.2" defer></script>
@@ -284,6 +284,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 msg.textContent = '';
                 chip.classList.toggle('is-on');
                 chip.setAttribute('aria-pressed', chip.classList.contains('is-on') ? 'true' : 'false');
+                boseRefreshPickPrice();
+            });
+            // 🍰 [نسبة النكهة الأغلى]: السعر المعروض بيتحدّث مع اختيار النكهات والحجم (نفس حساب السلة والسيرفر)
+            function boseRefreshPickPrice() {
+                if (!(product.options && product.options.flavorSurcharge)) return;
+                var flavors = [].map.call(pw.querySelectorAll('.bose-pick-chip.is-on'), function (c) { return c.getAttribute('data-flavor'); });
+                var pill = cardEl.querySelector('.bose-card-size-pill.active');
+                var size = pill ? pill.getAttribute('data-size-key') : null;
+                var price = window.calculateProductFinalPrice(product, { size: size, flavors: flavors });
+                var el = cardEl.querySelector('.product-card-price span') || cardEl.querySelector('.product-card-price');
+                if (el) el.textContent = Math.round(price) + ' جنيه';
+            }
+            cardEl.addEventListener('click', function (ev) {
+                if (ev.target.closest && ev.target.closest('.bose-card-size-pill')) setTimeout(boseRefreshPickPrice, 0);
             });
             if (qtyWrap0) qtyWrap0.insertAdjacentElement('beforebegin', pw); else cardEl.appendChild(pw);
         }
