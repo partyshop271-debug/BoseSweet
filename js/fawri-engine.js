@@ -65,6 +65,23 @@
         }
         return out;
     }
+    // 🍰 وضع "اختار نكهاتك" (للإكلير والبروفترول): options.flavorPick = { items: [...], max: N }
+    // العميل بيختار لحد N نكهات (من الجاهز النهارده بس لو options.todayFlavors متحددة) وبعدين بيحدد العدد.
+    function mixOf(p) {
+        var cfg = p && p.options && p.options.flavorPick;
+        if (!cfg || !Array.isArray(cfg.items)) return [];
+        var items = cfg.items.map(function (x) { return String(x || "").trim(); }).filter(Boolean);
+        var today = p.options.todayFlavors;
+        if (Array.isArray(today) && today.length) {
+            var only = items.filter(function (x) { return today.indexOf(x) !== -1; });
+            if (only.length) return only;
+        }
+        return items;
+    }
+    function mixMax(p) {
+        var n = parseInt(p && p.options && p.options.flavorPick && p.options.flavorPick.max, 10);
+        return n > 0 ? n : 1;
+    }
     function maxQtyFor(p) {
         var left = Math.max(0, Number(p.stockQuantity) - inCartQty(p.id));
         return Math.min(left, MAX_LINE_QTY);
@@ -197,8 +214,17 @@
         var oldPrice = Math.round(Number(p.oldPrice) || 0);
         var id = esc(p.id);
 
+        var mixList = mixOf(p);
+        var pickMode = mixList.length > 0;
+        st.mix = (st.mix || []).filter(function (f) { return mixList.indexOf(f) !== -1; });
         var topsHTML = "";
-        if (multi) {
+        if (pickMode) {
+            var mm = mixMax(p);
+            topsHTML = '<p class="fw-opt-label">اختاري نكهاتك <span class="fw-opt-hint">(' + (mm > 1 ? "لحد " + mm + " نكهات" : "نكهة واحدة") + ')</span></p><div class="fw-chips" role="group" aria-label="اختاري نكهاتك">' +
+                mixList.map(function (f) {
+                    return '<button type="button" class="fw-chip" data-fw-mix="' + esc(f) + '" aria-pressed="' + (st.mix.indexOf(f) !== -1 ? "true" : "false") + '">' + esc(f) + "</button>";
+                }).join("") + "</div>";
+        } else if (multi) {
             var mlabel = esc((p.options && p.options.toppingsLabel) || "اختاري النكهات");
             // التلميح بيتغير على حسب المتاح: قطعة واحدة = نكهة واحدة، ونكهة واحدة جاهزة = من غير تلميح.
             var flavorHint = "";
@@ -251,7 +277,7 @@
         if (s.isOpen === false) { lastSig = "closed"; showState("fa-moon", "الفوري واقف دلوقتي", "هنفتحه تاني قريب. لحد وقتها تقدري تطلبي من المنيو الكامل.", true); return; }
         if (!data.products.length) { lastSig = "empty"; showState("fa-box-open", "القطع الفورية خلصت دلوقتي", "كل اللي جهزناه اتباع 💗 رجعي بعد شوية تلحقي الدفعة الجديدة، أو اطلبي من المنيو الكامل.", true); return; }
 
-        var sig = data.products.map(function (p) { return p.id + ":" + p.stockQuantity + ":" + p.price; }).join("|");
+        var sig = data.products.map(function (p) { return p.id + ":" + p.stockQuantity + ":" + p.price + ":" + JSON.stringify((p.options && p.options.todayFlavors) || ""); }).join("|");
         if (!force && sig === lastSig && gridEl.children.length) return; // مفيش تغيير = مفيش إعادة رسم (عشان ما نبوّظش اختيار العميلة)
         lastSig = sig;
         stateEl.hidden = true;
@@ -302,7 +328,12 @@
         if (max < 1) { setNote(card, "كل المتاح من الصنف ده في سلتك بالفعل."); return; }
 
         var entries = [];
-        if (multi) {
+        var mixList = mixOf(p);
+        if (mixList.length) {
+            var chosen = (st.mix || []).filter(function (f) { return mixList.indexOf(f) !== -1; });
+            if (!chosen.length) { setNote(card, "اختاري نكهة واحدة على الأقل."); return; }
+            entries.push({ topping: chosen.join(" + "), qty: Math.min(st.qty, max) });
+        } else if (multi) {
             Object.keys(st.picks || {}).forEach(function (k) { if (st.picks[k] > 0) entries.push({ topping: k, qty: st.picks[k] }); });
             if (!entries.length) { setNote(card, "اختاري نكهة واحدة على الأقل."); return; }
         } else {
@@ -330,6 +361,7 @@
         }
         st.qty = 1;
         st.picks = {};
+        st.mix = [];
         refreshCard(p.id);
     }
 
@@ -343,6 +375,17 @@
         if (!p) return;
         var st = sel[id] || (sel[id] = { topping: "", qty: 1 });
 
+        var mixChip = t.closest("[data-fw-mix]");
+        if (mixChip) {
+            var f = mixChip.getAttribute("data-fw-mix");
+            st.mix = st.mix || [];
+            var at = st.mix.indexOf(f);
+            if (at !== -1) st.mix.splice(at, 1);
+            else if (st.mix.length < mixMax(p)) st.mix.push(f);
+            else setNote(card, "تقدري تختاري لحد " + mixMax(p) + " نكهات بس.");
+            if (at !== -1 || st.mix.indexOf(f) !== -1) refreshCard(id);
+            return;
+        }
         var chip = t.closest("[data-fw-topping]");
         if (chip) { st.topping = chip.getAttribute("data-fw-topping"); refreshCard(id); return; }
 

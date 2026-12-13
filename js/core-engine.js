@@ -3153,7 +3153,7 @@
                 .filter((f) => f && allowed.includes(f))
                 .slice(0, maxPick);
             if (!picked.length) {
-                window.showBoseToast('اختار نكهة واحدة على الأقل للميني تورتة 🍓', { type: 'error', duration: 4500 });
+                window.showBoseToast('اختار نكهة واحدة على الأقل 🍓', { type: 'error', duration: 4500 });
                 pickWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
