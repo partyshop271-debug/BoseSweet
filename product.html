@@ -316,6 +316,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const product = siteData.products.find(function (p) { return p.slug === slug || p.id === slug; });
         if (!product) { tryFreshReloadThenNotFound(); return; }
 
+        // 🛡️ [إصلاح - الصفحة بتعيد رسم نفسها وتمسح اختيار النكهات]: بيانات الموقع بتتحمّل مرتين (نسخة محفوظة وبعدها نسخة جديدة
+        // من الخلفية)، وكل مرة كانت init بتبني كارت المنتج من الصفر فبتمسح اللي العميلة اختارته (نكهات/حجم/كمية).
+        // دلوقتي لو المنتج نفسه ما اتغيرش بين النسختين، منعيدش الرسم خالص.
+        try {
+            const renderSig = JSON.stringify([product.id, product.price, product.prices, product.options, product.title, product.flavorName, product.description, product.images, product.isAvailable]);
+            if (window.__boseProductRenderSig === renderSig && rootEl.querySelector('.product-card-unified')) return;
+            window.__boseProductRenderSig = renderSig;
+        } catch (e) { /* لو حصل أي خطأ نكمل رسم عادي */ }
+
         // 🛡️ منتجات المحاكي (تورت/ورد مخصص) معندهاش سعر أو تفاصيل ثابتة أصلاً -
         // بتوديها لمحاكيها المخصص مباشرة، مش لصفحة تفاصيل عادية (نفس القاعدة
         // المطبّقة في createProductCardHTML/isBuilderMaster بالظبط).
