@@ -275,9 +275,33 @@
     var tileStyle = "border:1.5px solid rgba(0,0,0,.14); border-radius:12px; padding:8px 6px; text-align:center; background:#fff; color:#3b2a2a; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;";
     var tileOnStyle = "border:2px solid #d94f6f; background:#ffe9ef; font-weight:700;";
 
+    function pickItemsOf(p) {
+        var cfg = p.options && p.options.flavorPick;
+        return (cfg && Array.isArray(cfg.items)) ? cfg.items.map(function (x) { return String(x || "").trim(); }).filter(Boolean) : [];
+    }
+
+    // صنف بيختار منه العميل نكهاته (إكلير/بروفترول): بلوك عريض فيه العدد + النكهات الجاهزة النهارده
+    function pickBlockHTML(p) {
+        var q = Number(p.stock_quantity) || 0;
+        var items = pickItemsOf(p);
+        var today = (p.options && Array.isArray(p.options.todayFlavors)) ? p.options.todayFlavors : [];
+        return '<div data-mid="' + e(p.id) + '" style="grid-column:1/-1;' + tileStyle.replace("text-align:center;", "").replace("align-items:center;", "align-items:stretch;") + tileOnStyle + '">' +
+            '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;"><span style="flex:1;">' + e(rowName(p)) + ' <small style="opacity:.65;">' + Math.round(p.price || 0) + ' ج</small></span>' +
+            '<button type="button" data-mact="minus" aria-label="نقّصي" style="width:34px;height:34px;border-radius:50%;border:1px solid #d94f6f;background:#fff;font-size:18px;cursor:pointer;">−</button>' +
+            '<strong style="min-width:22px;font-size:16px;text-align:center;">' + q + '</strong>' +
+            '<button type="button" data-mact="plus" aria-label="زوّدي" style="width:34px;height:34px;border-radius:50%;border:1px solid #d94f6f;background:#fff;font-size:18px;cursor:pointer;">+</button></div>' +
+            '<small style="margin-top:6px;">النكهات الجاهزة النهارده (شيلي علامة اللي مش موجودة):</small>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:6px 14px; padding:4px 0;">' +
+            items.map(function (f) {
+                var on = !today.length || today.indexOf(f) !== -1;
+                return '<label style="display:flex; align-items:center; gap:4px; font-size:13px; font-weight:400;"><input type="checkbox" data-mflavor value="' + e(f) + '"' + (on ? " checked" : "") + '> ' + e(f) + '</label>';
+            }).join("") + '</div></div>';
+    }
+
     function tileHTML(p) {
         var q = Number(p.stock_quantity) || 0;
         var on = q > 0;
+        if (on && pickItemsOf(p).length) return pickBlockHTML(p);
         var label = p.flavor_name || p.title;
         var price = '<small style="opacity:.65;">' + Math.round(p.price || 0) + ' ج</small>';
         var noImg = (p.images && p.images[0]) ? "" : '<small style="color:#a63855;">من غير صورة</small>';
@@ -343,6 +367,27 @@
         renderList();
     }
 
+    async function saveTodayFlavors(id, box) {
+        var p = products.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        var all = pickItemsOf(p), checked = [];
+        box.querySelectorAll("[data-mflavor]").forEach(function (c) { if (c.checked) checked.push(c.value); });
+        if (!checked.length) { UI.showToast("اختاري نكهة واحدة على الأقل", "error"); renderMorning(); return; }
+        var opts = Object.assign({}, (p.options && !Array.isArray(p.options)) ? p.options : {});
+        if (checked.length === all.length) delete opts.todayFlavors; else opts.todayFlavors = checked;
+        var res = await client.from("products").update({ options: opts, updated_at: new Date().toISOString() }).eq("id", id);
+        if (res.error) { UI.showToast("مقدرناش نحفظ النكهات: " + res.error.message, "error"); renderMorning(); return; }
+        p.options = opts;
+        UI.showToast("اتحفظت النكهات الجاهزة ✅");
+    }
+
+    function onMorningChange(ev) {
+        var c = ev.target;
+        if (!c || !c.matches || !c.matches("[data-mflavor]")) return;
+        var holder = c.closest("[data-mid]");
+        if (holder) saveTodayFlavors(holder.getAttribute("data-mid"), holder);
+    }
+
     function onMorningClick(ev) {
         var btn = ev.target.closest("[data-mact]");
         if (!btn) return;
@@ -401,6 +446,7 @@
         });
         $("fw-morning-repeat").addEventListener("click", repeatLast);
         $("fw-morning-rows").addEventListener("click", onMorningClick);
+        $("fw-morning-rows").addEventListener("change", onMorningChange);
         $("fw-morning-search").addEventListener("input", renderMorning);
         $("fw-morning-clear").addEventListener("click", clearAll);
         $("fw-f-cancel").addEventListener("click", closeForm);
