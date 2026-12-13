@@ -1747,6 +1747,15 @@
                 price += printingFee;
             }
         }
+        // 🍰 [نسبة النكهة الأغلى - بيستاشيو]: سعر الدستة/البولة بيتقسم على عدد النكهات المختارة،
+        // والنسبة (options.flavorSurcharge) بتتضاف على نصيب النكهة الأغلى بس. نفس الحساب بالظبط في السيرفر.
+        const surcharge = product && product.options && product.options.flavorSurcharge;
+        const pickedForPrice = Array.isArray(opts.flavors) ? opts.flavors : [];
+        if (surcharge && typeof surcharge === 'object' && pickedForPrice.length) {
+            let surchargePct = 0;
+            pickedForPrice.forEach((/** @type {any} */ f) => { surchargePct += parseFloat(surcharge[String(f).trim()]) || 0; });
+            price = Math.round(price * (1 + (surchargePct / 100) / pickedForPrice.length));
+        }
         return window.calculateBosePrice(price, "menu-only");
     };
 
@@ -2035,6 +2044,8 @@
                 // صفحة السلة وفي فاتورة الواتساب - بدل ما يختفي تماماً ويفضل السعر
                 // هو الفرق الوحيد الصامت بين حجم وحجم.
                 size: opts.size || null,
+                // 🍰 النكهات المختارة (للسيرفر: بيحسب منها نسبة النكهة الأغلى زي بيستاشيو)
+                flavors: pickedFlavors,
                 sizeLabel: (opts.size && !isFlavorChoiceItem) ? (window.BOSE_SIZE_LABELS[opts.size] || opts.size) : "",
                 filling: fillingLabel,
                 // 🍧 [حل مشكلة "مش عارف يختار من خلاله" - منتجات الميكس]: التوبينجين

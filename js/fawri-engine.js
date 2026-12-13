@@ -211,6 +211,9 @@
         var left = Number(p.stockQuantity) || 0;
         var img = safeUrl(p.images && p.images[0]) || "/images/logo-512.png";
         var price = Math.round(unitPrice(p));
+        if (p.options && p.options.flavorSurcharge && st.mix && st.mix.length && typeof window.calculateProductFinalPrice === "function") {
+            try { var mp = Number(window.calculateProductFinalPrice(p, { flavors: st.mix })); if (isFinite(mp) && mp > 0) price = Math.round(mp); } catch (e) { /* نسيب السعر الأساسي */ }
+        }
         var oldPrice = Math.round(Number(p.oldPrice) || 0);
         var id = esc(p.id);
 
@@ -300,7 +303,7 @@
     }
 
     // بيضيف سطر (أو يزوّد سطر موجود) لنكهة واحدة. بيرجّع false لو حصلت مشكلة.
-    function upsertLine(p, cart, topping, qty) {
+    function upsertLine(p, cart, topping, qty, flavors) {
         var lineId = p.id + (topping ? "-top-" + encodeURIComponent(topping) : "");
         for (var i = 0; i < cart.length; i++) {
             if (cart[i] && cart[i].id === lineId) {
@@ -309,6 +312,7 @@
             }
         }
         var opts = topping ? { flavorName: (p.flavorName ? p.flavorName + " • " : "") + topping } : {};
+        if (flavors && flavors.length) opts = { flavors: flavors };
         var item = window.createCartItem(p, opts, qty);
         if (!item) return false;
         item.id = lineId;
@@ -332,7 +336,7 @@
         if (mixList.length) {
             var chosen = (st.mix || []).filter(function (f) { return mixList.indexOf(f) !== -1; });
             if (!chosen.length) { setNote(card, "اختاري نكهة واحدة على الأقل."); return; }
-            entries.push({ topping: chosen.join(" + "), qty: Math.min(st.qty, max) });
+            entries.push({ topping: chosen.join(" + "), qty: Math.min(st.qty, max), flavors: chosen });
         } else if (multi) {
             Object.keys(st.picks || {}).forEach(function (k) { if (st.picks[k] > 0) entries.push({ topping: k, qty: st.picks[k] }); });
             if (!entries.length) { setNote(card, "اختاري نكهة واحدة على الأقل."); return; }
@@ -347,7 +351,7 @@
 
         var cart = readCart();
         for (var k = 0; k < entries.length; k++) {
-            if (!upsertLine(p, cart, entries[k].topping, entries[k].qty)) { setNote(card, "حصلت مشكلة، جرّبي تاني."); return; }
+            if (!upsertLine(p, cart, entries[k].topping, entries[k].qty, entries[k].flavors)) { setNote(card, "حصلت مشكلة، جرّبي تاني."); return; }
         }
         try { localStorage.setItem("bose_cart", JSON.stringify(cart)); } catch (e) { setNote(card, "مش قادرين نحفظ السلة على الجهاز ده."); return; }
         if (typeof window.updateGlobalCartCounter === "function") window.updateGlobalCartCounter();
