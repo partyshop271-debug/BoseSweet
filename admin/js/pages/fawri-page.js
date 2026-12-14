@@ -32,13 +32,43 @@
         if (url) { imgEl.src = url; imgEl.style.display = ""; } else { imgEl.removeAttribute("src"); imgEl.style.display = "none"; }
     }
 
+    /* ---------------------- فتح/قفل الصفحة ---------------------- */
+
+    var isOpen = true;
+
+    function renderOpenState() {
+        $("fw-open-status").textContent = isOpen ? "🟢 الفوري مفتوح للعملاء" : "🔴 الفوري مقفول";
+        var btn = $("fw-open-toggle");
+        btn.textContent = isOpen ? "اقفلي صفحة الفوري" : "افتحي صفحة الفوري";
+        btn.classList.toggle("adm-btn-danger", isOpen);
+        btn.classList.toggle("adm-btn-primary", !isOpen);
+        btn.disabled = false;
+    }
+
+    // بيتحفظ فورًا، وبيغيّر is_open بس: الأصناف وكمياتها زي ما هي
+    async function toggleOpen() {
+        var next = !isOpen;
+        $("fw-open-toggle").disabled = true;
+        try {
+            var res = await client.from("fawri_settings").upsert({ id: 1, is_open: next });
+            if (res.error) throw res.error;
+            isOpen = next;
+            UI.showToast(next ? "الفوري اتفتح ✅ راجعي الكميات" : "الفوري اتقفل ✅");
+        } catch (err) {
+            console.error(err);
+            UI.showToast("مقدرناش نغيّر حالة الفوري: " + (err.message || ""), "error");
+        }
+        renderOpenState();
+    }
+
     /* ---------------------- الإعدادات ---------------------- */
 
     async function loadSettings() {
         var res = await client.from("fawri_settings").select("*").eq("id", 1).maybeSingle();
         if (res.error) throw res.error;
         var s = res.data || {};
-        $("fw-is-open").checked = s.is_open !== false;
+        isOpen = s.is_open !== false;
+        renderOpenState();
         $("fw-hero-title").value = s.hero_title || "";
         $("fw-hero-subtitle").value = s.hero_subtitle || "";
         heroImage = s.hero_image || "";
@@ -60,7 +90,6 @@
 
             var up = await client.from("fawri_settings").upsert({
                 id: 1,
-                is_open: $("fw-is-open").checked,
                 hero_title: $("fw-hero-title").value.trim() || null,
                 hero_subtitle: $("fw-hero-subtitle").value.trim() || null,
                 hero_image: heroImage || null,
@@ -436,6 +465,7 @@
     /* ---------------------- تشغيل ---------------------- */
 
     async function init() {
+        $("fw-open-toggle").addEventListener("click", toggleOpen);
         $("fw-save-settings").addEventListener("click", saveSettings);
         $("fw-new-btn").addEventListener("click", function () { openForm(null); });
         $("fw-morning-toggle").addEventListener("click", function () {
