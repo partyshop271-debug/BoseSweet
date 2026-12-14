@@ -24,25 +24,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HdLUW0DNMcVe7b1yI9xJXQ_3avPPn2u
 // مكتوب بنمط UMD (بيدعم <script> عادي في المتصفح وrequire() في Node مع بعض).
 const BoseSeasonDates = require("../js/season-dates.js");
 
-const DEFAULT_LOGO_URL = "https://bose-sweet.vercel.app/images/logo-512.png";
-
-/**
- * بتحوّل أي رابط Cloudinary لنسخة مربعة نضيفة 512x512 (مقاس أيقونات
- * PWA/الشاشة الرئيسية القياسي) بدل ما تعتمد على أبعاد الصورة الأصلية
- * زي ما اترفعت (اللي غالباً مش مربعة لإنها كانت بتُستخدم كلوجو هيدر بس).
- * لو الرابط مش من Cloudinary (نادر) بيرجّعه زي ما هو من غير تعديل.
- */
-function toSquareIconUrl(url, size) {
-    if (!url || typeof url !== "string") return DEFAULT_LOGO_URL;
-    // [الهوية الجديدة] لو اللوجو هو القديم (Cloudinary) نستخدم الأيقونات المحلية الجديدة بدل ما نحوّله.
-    if (url.includes("logo_igggsb")) return size <= 192 ? "/images/logo-192.png" : "/images/logo-512.png";
-    if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
-    const transform = `f_auto,q_auto,w_${size},h_${size},c_fill,g_auto,b_white`;
-    return url.replace("/upload/", `/upload/${transform}/`);
-}
-
 module.exports = async function handler(req, res) {
-    let logoUrl = DEFAULT_LOGO_URL;
     let themeColor = "#FF91A4";
 
     try {
@@ -58,11 +40,6 @@ module.exports = async function handler(req, res) {
         if (response.ok) {
             const rows = await response.json();
             const row = Array.isArray(rows) ? rows[0] : rows;
-            const fetchedLogo = row?.store?.logo;
-            if (fetchedLogo && typeof fetchedLogo === "string" && fetchedLogo.trim()) {
-                logoUrl = fetchedLogo.trim();
-            }
-
             // 🎉 [المواسم والمناسبات]: نفس منطق getActiveBoseSeason في core-engine.js
             // بالظبط (لازم يتزامنوا) - بس هنا سيرفر-سايد وقت توليد المانيفست،
             // عشان أيقونة PWA/شريط المتصفح كمان تعكس لون المناسبة الشغالة.
@@ -100,9 +77,9 @@ module.exports = async function handler(req, res) {
         background_color: "#FFF5ED",
         theme_color: themeColor,
         icons: [
-            { src: toSquareIconUrl(logoUrl, 192), sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: toSquareIconUrl(logoUrl, 512), sizes: "512x512", type: "image/png", purpose: "any" },
-            { src: "/images/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+            { src: "/api/logo?size=192", sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: "/api/logo?size=512", sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: "/api/logo?size=512&maskable=1", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
     };
 
