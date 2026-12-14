@@ -28,6 +28,13 @@
 
             <div class="adm-content" id="adm-page-content">
 
+                <!-- زرار فتح/قفل الفوري -->
+                <div class="adm-card" style="text-align:center; margin-bottom:16px;">
+                    <h2 id="fw-open-status">بنشوف حالة الفوري...</h2>
+                    <p>القفل مش بيمسح أي صنف ولا بيغيّر الكميات.</p>
+                    <button type="button" class="adm-btn adm-btn-primary" id="fw-open-toggle" style="width:100%; max-width:360px; min-height:56px; font-size:1.1rem; justify-content:center; margin-top:10px;" disabled>...</button>
+                </div>
+
                 <!-- إعدادات صفحة الفوري -->
                 <div class="adm-card">
                     <div class="adm-card-header">
@@ -40,12 +47,6 @@
                         </button>
                     </div>
                     <div class="adm-form-grid">
-                        <div class="adm-field">
-                            <label class="adm-checkbox-label">
-                                <input type="checkbox" id="fw-is-open"> الفوري شغال دلوقتي
-                            </label>
-                            <small>لو قفلتيه الصفحة بتقول "الفوري واقف" حتى لو فيه قطع.</small>
-                        </div>
                         <div class="adm-field">
                             <label for="fw-lead-hours">وقت التجهيز للطلب الفوري (بالساعات)</label>
                             <input type="number" min="0" step="0.5" class="adm-input" id="fw-lead-hours" style="max-width:160px;">
@@ -153,6 +154,6 @@
     <script src="js/admin-auth-guard.js"></script>
     <script src="js/admin-ui-utils.js"></script>
     <script src="js/admin-shell.js"></script>
-    <script src="js/pages/fawri-page.js"></script>
+    <script src="js/pages/fawri-page.js?v=2"></script>
 </body>
 </html>
