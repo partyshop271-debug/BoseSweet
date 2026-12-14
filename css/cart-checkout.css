@@ -274,7 +274,7 @@
     border-radius: var(--bose-radius);
     padding: 20px;
     display: grid;
-    grid-template-columns: 120px 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto; /* 🛡️ الصورة والاسم عنصر واحد من cart-engine.js؛ 120px كانت بتعصر الاسم حرف تحت حرف */
     gap: 24px;
     align-items: center;
     box-shadow: var(--bose-soft-shadow);

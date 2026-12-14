@@ -3063,34 +3063,23 @@
     cursor: default;
     padding: 0;
 }
+/* 🖥️ صفحة المنتج على سطح المكتب: الصورة (والصور المصغرة) يمين، وكل التفاصيل جنبها من غير فراغات.
+   (grid-row: 1 / -1 القديمة كانت بتخلي صف العنوان بطول الصورة.) */
 @media (min-width: 861px) {
-    .bose-product-page-layout .product-card-unified {
-        display: grid !important;
-        grid-template-columns: minmax(300px, 460px) 1fr;
-        gap: 12px 44px;
-        align-items: start;
+    .bose-product-page-layout .product-card-unified { display: flow-root !important; }
+    .bose-product-page-layout .product-card-unified > .product-card-img,
+    .bose-product-page-layout .product-card-unified > .bose-cc-thumbs,
+    .bose-product-page-layout .product-card-unified > .bose-cc-hint {
+        float: right; clear: right; width: 42% !important; max-width: 460px; box-sizing: border-box;
     }
-    .bose-product-page-layout .product-card-unified .product-card-img {
-        grid-column: 1;
-        grid-row: 1 / -1;
-        aspect-ratio: 1/1;
-        width: 100%;
-        border-radius: var(--bose-radius-md);
+    .bose-product-page-layout .product-card-unified > :not(.product-card-img):not(.bose-cc-thumbs):not(.bose-cc-hint):not(.bose-fav-btn) {
+        margin-right: min(calc(42% + 32px), 492px) !important;
+        margin-left: 0 !important;
+        width: auto !important;
+        box-sizing: border-box;
     }
-    .bose-product-page-layout .product-card-unified .product-card-title,
-    .bose-product-page-layout .product-card-unified .product-card-flavor-name,
-    .bose-product-page-layout .product-card-unified .product-card-desc,
-    .bose-product-page-layout .product-card-unified .bose-desc-toggle-btn,
-    .bose-product-page-layout .product-card-unified .bose-mini-size-note,
-    .bose-product-page-layout .product-card-unified .bose-card-size-tabs,
-    .bose-product-page-layout .product-card-unified .bose-filling-picker,
-    .bose-product-page-layout .product-card-unified .bose-min-qty-note,
-    .bose-product-page-layout .product-card-unified .bose-qty-clarity-note,
-    .bose-product-page-layout .product-card-unified .product-card-qty-wrapper,
-    .bose-product-page-layout .product-card-unified .product-card-price,
-    .bose-product-page-layout .product-card-unified .btn-add-to-cart,
-    .bose-product-page-layout .product-card-unified .btn-add-to-cart-mix {
-        grid-column: 2;
+    .bose-product-page-layout .product-card-unified > button:not(.bose-fav-btn) {
+        display: block; width: calc(100% - min(calc(42% + 32px), 492px)) !important;
     }
 }
 .bose-product-page-layout .product-card-unified .product-card-img {
