@@ -18,6 +18,45 @@
     var data = { settings: { isOpen: true, heroImage: "", heroTitle: "", heroSubtitle: "" }, products: [] };
     var sel = {};          // اختيارات العميلة لكل صنف: { [id]: { topping, qty } }
     var lastSig = "";
+    var picked = {};       // المقاس المختار لكل كارت مجمّع: { [familyKey]: productId }
+
+    // 🗂️ ترتيب الصفحة: قسم لكل options.group، والمقاسات المختلفة لنفس الصنف (نفس الاسم قبل " - " ونفس النكهة) في كارت واحد.
+    function groupOf(p) { return String((p.options && p.options.group) || "أصناف تانية"); }
+    function baseTitle(p) { return String(p.title || "").split(" - ")[0].trim(); }
+    function sizeLabel(p) { return String(p.title || "").split(" - ").slice(1).join(" - ").trim(); }
+    function familyKey(p) { return groupOf(p) + "|" + baseTitle(p) + "|" + (p.flavorName || ""); }
+    function buildGroups() {
+        var groups = [], byName = Object.create(null), fam = Object.create(null);
+        data.products.forEach(function (p) {
+            var name = groupOf(p), g = byName[name];
+            if (!g) { g = byName[name] = { name: name, families: [] }; groups.push(g); }
+            var k = familyKey(p);
+            if (!fam[k]) { fam[k] = { key: k, items: [] }; g.families.push(fam[k]); }
+            fam[k].items.push(p);
+        });
+        Object.keys(fam).forEach(function (k) {
+            fam[k].items.sort(function (a, b) { return unitPrice(a) - unitPrice(b); });
+        });
+        return groups;
+    }
+    function familyOf(p) {
+        var k = familyKey(p);
+        return data.products.filter(function (x) { return familyKey(x) === k; })
+            .sort(function (a, b) { return unitPrice(a) - unitPrice(b); });
+    }
+    function currentOf(f) {
+        return f.items.filter(function (x) { return x.id === picked[f.key]; })[0] || f.items[0];
+    }
+    function pageHTML() {
+        var groups = buildGroups();
+        var nav = '<nav class="fw-nav" aria-label="أقسام الفوري">' + groups.map(function (g, i) {
+            return '<button type="button" data-fw-jump="fw-sec-' + i + '">' + esc(g.name) + "</button>";
+        }).join("") + "</nav>";
+        return nav + groups.map(function (g, i) {
+            return '<section class="fw-sec" id="fw-sec-' + i + '"><h2 class="fw-sec-title">' + esc(g.name) + '</h2><div class="fw-sec-grid">' +
+                g.families.map(function (f) { return cardHTML(currentOf(f)); }).join("") + "</div></section>";
+        }).join("");
+    }
     var loadedOnce = false;
 
     function esc(s) {
@@ -252,12 +291,26 @@
                 }).join("") + "</div>";
         }
 
-        return '<article class="fw-card" data-fw-id="' + id + '">' +
+        var family = familyOf(p);
+        var sizesHTML = family.length > 1
+            ? '<p class="fw-opt-label">اختاري الحجم</p><div class="fw-sizes" role="group" aria-label="اختاري الحجم">' + family.map(function (v) {
+                return '<button type="button" class="fw-size" data-fw-variant="' + esc(v.id) + '" aria-pressed="' + (v.id === p.id) + '"><span>' +
+                    esc(sizeLabel(v) || v.title) + "</span><b>" + Math.round(unitPrice(v)) + " ج</b></button>";
+            }).join("") + "</div>"
+            : "";
+        // لو القسم فيه نكهات كتير بنفس الاسم (زي القشطوطة) النكهة هي العنوان
+        var sameName = p.flavorName && groupOf(p).indexOf(baseTitle(p).replace(/^ال/, "")) !== -1;
+        var cardTitle = sameName ? p.flavorName : (family.length > 1 ? baseTitle(p) : p.title);
+        var cardSub = sameName ? baseTitle(p) : p.flavorName;
+        var wide = topsHTML ? " fw-card-wide" : "";
+
+        return '<article class="fw-card' + wide + '" data-fw-id="' + id + '">' +
             '<div class="fw-card-img"><img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy">' +
             '<span class="fw-left' + (left <= 2 ? " is-low" : "") + '">باقي ' + left + (left === 1 ? " قطعة" : " قطع") + "</span></div>" +
             '<div class="fw-card-body">' +
-            '<h2 class="fw-card-title">' + esc(p.title) + "</h2>" +
-            (p.flavorName ? '<p class="fw-card-flavor">' + esc(p.flavorName) + "</p>" : "") +
+            '<h3 class="fw-card-title">' + esc(cardTitle) + "</h3>" +
+            (cardSub ? '<p class="fw-card-flavor">' + esc(cardSub) + "</p>" : "") +
+            sizesHTML +
             '<div class="fw-price-row">' +
             (oldPrice > price ? '<span class="fw-price-old" aria-label="السعر الأصلي ' + oldPrice + ' جنيه"><s>' + oldPrice + ' جنيه</s></span>' : "") +
             '<div class="fw-price">' + price + "<small>جنيه</small></div>" +
@@ -280,11 +333,13 @@
         if (s.isOpen === false) { lastSig = "closed"; showState("fa-moon", "الفوري واقف دلوقتي", "هنفتحه تاني قريب. لحد وقتها تقدري تطلبي من المنيو الكامل.", true); return; }
         if (!data.products.length) { lastSig = "empty"; showState("fa-box-open", "القطع الفورية خلصت دلوقتي", "كل اللي جهزناه اتباع 💗 رجعي بعد شوية تلحقي الدفعة الجديدة، أو اطلبي من المنيو الكامل.", true); return; }
 
-        var sig = data.products.map(function (p) { return p.id + ":" + p.stockQuantity + ":" + p.price + ":" + JSON.stringify((p.options && p.options.todayFlavors) || ""); }).join("|");
+        var sig = data.products.map(function (p) { return p.id + ":" + p.stockQuantity + ":" + p.price + ":" + groupOf(p) + ":" + JSON.stringify((p.options && p.options.todayFlavors) || ""); }).join("|");
         if (!force && sig === lastSig && gridEl.children.length) return; // مفيش تغيير = مفيش إعادة رسم (عشان ما نبوّظش اختيار العميلة)
         lastSig = sig;
         stateEl.hidden = true;
-        gridEl.innerHTML = data.products.map(cardHTML).join("");
+        gridEl.innerHTML = pageHTML();
+        var header = document.querySelector(".bose-sticky-header");
+        gridEl.style.setProperty("--fw-nav-top", Math.max(0, header ? header.getBoundingClientRect().bottom : 0) + "px");
     }
 
     function findProduct(id) {
@@ -372,6 +427,12 @@
     function onClick(e) {
         var t = e.target;
         if (!t || !t.closest) return;
+        var jump = t.closest("[data-fw-jump]");
+        if (jump) {
+            var sec = document.getElementById(jump.getAttribute("data-fw-jump"));
+            if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+        }
         var card = t.closest("[data-fw-id]");
         if (!card) return;
         var id = card.getAttribute("data-fw-id");
@@ -379,6 +440,17 @@
         if (!p) return;
         var st = sel[id] || (sel[id] = { topping: "", qty: 1 });
 
+        var size = t.closest("[data-fw-variant]");
+        if (size) {
+            var next = findProduct(size.getAttribute("data-fw-variant"));
+            if (next && next.id !== id) {
+                picked[familyKey(next)] = next.id;
+                var tmp = document.createElement("div");
+                tmp.innerHTML = cardHTML(next);
+                card.replaceWith(tmp.firstElementChild);
+            }
+            return;
+        }
         var mixChip = t.closest("[data-fw-mix]");
         if (mixChip) {
             var f = mixChip.getAttribute("data-fw-mix");
