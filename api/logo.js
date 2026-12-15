@@ -18,7 +18,10 @@ module.exports = async function handler(req, res) {
         const logo = String(rows?.[0]?.store?.logo || "").trim();
         if (!logo.startsWith("https://res.cloudinary.com/") || !logo.includes("/upload/")) throw new Error("no logo");
         const inner = q.maskable ? Math.round(size * 0.8) : size;
-        const t = `c_fit,w_${inner},h_${inner}/c_pad,w_${size},h_${size},b_rgb:FFF5ED/f_png`;
+        // wide=1: مقاس روابط فيسبوك (1200×630) عشان اللوجو ميتقصش
+        const t = q.wide
+            ? "c_fit,w_630,h_630/c_pad,w_1200,h_630,b_rgb:FFF5ED/f_png"
+            : `c_fit,w_${inner},h_${inner}/c_pad,w_${size},h_${size},b_rgb:FFF5ED/f_png`;
         const img = await fetch(logo.replace("/upload/", `/upload/${t}/`));
         if (!img.ok) throw new Error("image " + img.status);
         const body = Buffer.from(await img.arrayBuffer());
