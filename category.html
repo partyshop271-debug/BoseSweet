@@ -69,7 +69,7 @@
     <script src="js/core-engine.js?v=2028_production_v63.11" defer></script>
     <script src="js/user-interest.js?v=2" defer></script>
     <script src="js/reviews-widget.js?v=2026_production_v1.2" defer></script>
-    <script src="js/boxes-filter.js?v=2" defer></script>
+    <script src="js/boxes-filter.js?v=6" defer></script>
     <script src="js/guided-tour.js?v=3.5" defer></script>
     <script src="js/cart-reminder.js?v=1" defer></script>
 
@@ -875,6 +875,8 @@
                 var heroImg = okUrl(cat.hero_image) ? cat.hero_image : (okUrl(cat.image) ? cat.image : '');
                 var heroTitle = (cat.hero_title && String(cat.hero_title).trim()) || cat.title || '';
                 var heroSub = (cat.hero_subtitle && String(cat.hero_subtitle).trim()) || cat.description || '';
+                var oldLanding = document.getElementById('bose-cc-landing');
+                if (oldLanding) oldLanding.remove();
                 var wrap = document.createElement('div');
                 wrap.id = 'bose-cc-landing';
                 var html = '<section class="bose-cc-hero">'
@@ -935,7 +937,7 @@
                 if (hdr) hdr.style.display = 'none';
                 productsGrid.insertAdjacentElement('beforebegin', wrap);
                 var cta = wrap.querySelector('#bose-cc-cta');
-                if (cta) cta.addEventListener('click', function () { productsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+                if (cta) cta.addEventListener('click', function () { (document.getElementById('bose-bf') || productsGrid).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
                 var subEl = wrap.querySelector('#bose-cc-sub'), moreBtn = wrap.querySelector('#bose-cc-more');
                 if (subEl && moreBtn) {
                     var checkClamp = function () { if (!subEl.classList.contains('is-open')) moreBtn.style.display = (subEl.scrollHeight > subEl.clientHeight + 2) ? 'block' : 'none'; };
