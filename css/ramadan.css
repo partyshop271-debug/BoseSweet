@@ -1,0 +1,28 @@
+:root{--rm-night:#1F2147;--rm-gold:#D9A441;--rm-red:#A8323E;--rm-cream:#FFF6EA;--rm-band:conic-gradient(from 45deg,#A8323E 25%,#D9A441 0 50%,#1F6F6B 0 75%,#D9A441 0) 0 0/16px 16px}
+.rm-hero{position:relative;overflow:hidden;margin:0 0 16px;padding:0 12px 18px;background:var(--rm-night);color:var(--rm-cream);text-align:center;border-radius:0 0 28px 28px;border-bottom:3px solid var(--rm-gold)}
+.rm-garland{display:flex;justify-content:space-around;align-items:flex-start;height:78px;pointer-events:none}
+.rm-drop{display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:rm-swing 3.6s ease-in-out infinite alternate}
+.rm-drop:nth-child(even){animation-delay:-1.8s}
+.rm-drop::before{content:"";width:1px;height:8px;background:var(--rm-gold)}
+.rm-drop:nth-child(even)::before{height:26px}
+.rm-drop svg{width:24px;height:44px;color:var(--rm-gold);transition:opacity .4s}
+.rm-msg{margin:6px 0 10px;font-size:1.15rem;font-weight:800;line-height:1.7}
+.rm-count{display:inline-flex;align-items:center;gap:10px;padding:6px 20px;border:2px solid var(--rm-gold);border-radius:999px}
+.rm-count b{font-size:2rem;color:var(--rm-gold);line-height:1.2}
+.rm-compact .rm-garland{height:62px}.rm-compact .rm-msg{font-size:1rem}.rm-compact .rm-count b{font-size:1.4rem}
+@keyframes rm-swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* شريط الخيامية */
+.rm-on .bose-sticky-header::after,.rm-on footer::before,.rm-on .bose-section-container::before{content:"";display:block;height:8px;background:var(--rm-band)}
+.rm-on .bose-section-container::before{width:120px;margin:0 auto 14px;border-radius:8px}
+
+/* ريبون وإطار الكروت */
+.rm-on .product-card-unified,.rm-on .fw-card,.rm-on .category-card-unified{border:2px solid var(--rm-gold)}
+.rm-on .product-card-unified::before,.rm-on .fw-card::before{content:"☪ حلو رمضان";display:block;flex:none;padding:3px 6px;background:var(--rm-night);color:#FFD98A;font-size:12px;font-weight:800;text-align:center;border-bottom:3px solid var(--rm-red)}
+.rm-on .category-card-unified::after{content:"";display:block;height:8px;background:var(--rm-band)}
+
+/* السلة وإتمام الطلب */
+.rm-on #cart-main-container{background:radial-gradient(circle,rgba(217,164,65,.22) 2px,transparent 3px) 0 0/34px 34px var(--rm-cream)}
+.rm-on .cart-item-image{border:2px solid var(--rm-gold);border-radius:40px 40px 10px 10px}
+
+@media (prefers-reduced-motion:reduce){.rm-drop{animation:none}}

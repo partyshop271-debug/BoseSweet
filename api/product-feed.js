@@ -8,7 +8,7 @@
  *
  * الاستخدام: بعد الديبلوي، من Meta Commerce Manager (business.facebook.com/commerce)
  * أو TikTok Shop Catalog Manager، اختاري "إضافة منتجات عبر رابط تلقائي (Data Feed URL)"
- * وحطي: https://bose-sweet.vercel.app/product-feed.xml
+ * وحطي: https://www.boosysweets.com/product-feed.xml
  * وحددي تحديث تلقائي يومي - المنصتين بيقبلوا نفس الصيغة دي بالظبط.
  *
  * ده خطوة كود بس - ربط الكتالوج فعليًا بحساب فيسبوك/تيك توك بتاعك لسه محتاج
@@ -17,7 +17,7 @@
 
 const SUPABASE_URL = "https://thwlsijxvrgyckpoeyua.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HdLUW0DNMcVe7b1yI9xJXQ_3avPPn2u";
-const SITE_BASE = "https://bose-sweet.vercel.app";
+const SITE_BASE = "https://www.boosysweets.com";
 
 async function fetchTable(path) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {

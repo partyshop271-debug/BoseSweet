@@ -17,7 +17,7 @@
 
 const SUPABASE_URL = "https://thwlsijxvrgyckpoeyua.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HdLUW0DNMcVe7b1yI9xJXQ_3avPPn2u";
-const SITE_BASE = "https://bose-sweet.vercel.app";
+const SITE_BASE = "https://www.boosysweets.com";
 
 const STATIC_PAGES = [
     { path: "/", priority: "1.0" },
