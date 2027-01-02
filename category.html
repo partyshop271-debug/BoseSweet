@@ -8,12 +8,12 @@
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#FF91A4">
     <title>تصفح الأصناف الفاخرة | حلويات بوسي</title>
-    <meta property="og:image" content="https://bose-sweet.vercel.app/api/logo?wide=1">
+    <meta property="og:image" content="https://www.boosysweets.com/api/logo?wide=1">
     <!-- 🛡️ [SEO - Canonical ديناميكي]: الصفحة دي بتتفتح بروابط متعددة (category.html?category=X
          لكل فئة)، فمن غير canonical بيقول لجوجل إن كل رابط ده نسخة مستقلة معتبرة، ممكن يتعامل
          معاها كمحتوى مكرر ويقلل ترتيبها. الوسم بيتحدّث فعليًا بالـ ID الصحيح بعد ما بيانات الفئة
          تجهز (شوفي دالة updateCanonicalTag في نص الصفحة) - القيمة هنا Placeholder بس لحد التحديث. -->
-    <link rel="canonical" id="bose-canonical-tag" href="https://bose-sweet.vercel.app/category.html">
+    <link rel="canonical" id="bose-canonical-tag" href="https://www.boosysweets.com/category.html">
     <!-- 🛡️👑 [SEO/GEO - Canonical فوري لفئات المحاكي]: فئات "ورد" و"تورت" (taswaq-flowers /
          taswaq-toort) بيتم تحويل الزائر منها فوراً لصفحة المحاكي المخصصة عن طريق JS بعد ما بيانات
          المنتجات تجهز (شوفي initCategoryRendering تحت). المشكلة إن أي بوت/محرك بحث مش بيستنى تنفيذ
@@ -27,7 +27,7 @@
             var builderMap = { "taswaq-flowers": "flower-builder.html", "taswaq-toort": "cake-builder.html" };
             if (catId && builderMap[catId]) {
                 var tag = document.getElementById("bose-canonical-tag");
-                if (tag) tag.setAttribute("href", "https://bose-sweet.vercel.app/" + builderMap[catId]);
+                if (tag) tag.setAttribute("href", "https://www.boosysweets.com/" + builderMap[catId]);
             }
         })();
     </script>
@@ -680,6 +680,8 @@
            (product.html). المظاهر المشتركة (كروت المقترحات/أداة التوبينجين)
            بقت في css/main.css عشان تتستخدم من أي صفحة تانية محتاجاها. */
     </style>
+    <link rel="stylesheet" href="css/ramadan.css?v=1">
+    <script src="js/ramadan.js?v=2" defer></script>
 </head>
 <body class="bose-hardware-accelerated bose-arabic-text">
 
@@ -996,7 +998,7 @@
                 // (categoryId من الـ URL) عشان جوجل يعرف إن ده الرابط الرسمي المعتمد لنفس
                 // المحتوى، مش نسخة مكررة من صفحة category.html العامة.
                 const canonicalTag = document.getElementById("bose-canonical-tag");
-                if (canonicalTag) canonicalTag.setAttribute("href", `https://bose-sweet.vercel.app/category.html?category=${encodeURIComponent(categoryId)}`);
+                if (canonicalTag) canonicalTag.setAttribute("href", `https://www.boosysweets.com/category.html?category=${encodeURIComponent(categoryId)}`);
 
                 // 🛡️ [إصلاح حرج - سابق]: منتجات البوكسات/العروض المجمّعة (بادئة "promo-") كانت بتظهر هنا كأنها
                 // منتج جديد منفصل بسعر مختلف لنفس النكهة، فيبان للعميل إنه تكرار غلط. مكانها الشرعي

@@ -21,12 +21,12 @@
         بسيط على الشاشات الواسعة (صورة | تفاصيل) بدل الكارت المصغّر المكدّس.
     -->
 
-    <link rel="canonical" id="bose-canonical-tag" href="https://bose-sweet.vercel.app/product.html">
+    <link rel="canonical" id="bose-canonical-tag" href="https://www.boosysweets.com/product.html">
     <meta name="description" id="bose-meta-description" content="تفاصيل صنف من تشكيلة حلويات بوسي الفاخرة.">
     <meta property="og:title" id="bose-og-title" content="حلويات بوسي">
     <meta property="og:description" id="bose-og-description" content="تفاصيل صنف من تشكيلة حلويات بوسي الفاخرة.">
     <meta property="og:type" content="product">
-    <meta property="og:image" id="bose-og-image" content="https://bose-sweet.vercel.app/api/logo?wide=1">
+    <meta property="og:image" id="bose-og-image" content="https://www.boosysweets.com/api/logo?wide=1">
 
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 
@@ -74,6 +74,8 @@
     <script src="js/gift-detail.js?v=3" defer></script>
     <script src="js/reviews-widget.js?v=2026_production_v1.2" defer></script>
     <script src="js/guided-tour.js?v=3.5" defer></script>
+    <link rel="stylesheet" href="css/ramadan.css?v=1">
+    <script src="js/ramadan.js?v=2" defer></script>
 </head>
 <body class="bose-hardware-accelerated">
 
@@ -398,7 +400,7 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById('bose-og-image').setAttribute('content', product.images[0]);
         }
         const canonicalTag = document.getElementById('bose-canonical-tag');
-        if (canonicalTag) canonicalTag.setAttribute('href', 'https://bose-sweet.vercel.app/product.html?slug=' + encodeURIComponent(product.slug));
+        if (canonicalTag) canonicalTag.setAttribute('href', 'https://www.boosysweets.com/product.html?slug=' + encodeURIComponent(product.slug));
     }
 
     if (window.BoseStoreData) {

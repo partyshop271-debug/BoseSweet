@@ -20,13 +20,13 @@
 - البوكسات
 
 ## صفحات مهمة
-- المنيو الشامل: https://bose-sweet.vercel.app/menu.html
-- تصميم تورتة مخصصة: https://bose-sweet.vercel.app/cake-builder.html
-- تصميم بوكيه ورد مخصص: https://bose-sweet.vercel.app/flower-builder.html
-- العروض الحالية: https://bose-sweet.vercel.app/offers.html
-- من نحن: https://bose-sweet.vercel.app/about.html
-- التواصل: https://bose-sweet.vercel.app/contact.html
-- خريطة الموقع (كل المنتجات): https://bose-sweet.vercel.app/sitemap.xml
+- المنيو الشامل: https://www.boosysweets.com/menu.html
+- تصميم تورتة مخصصة: https://www.boosysweets.com/cake-builder.html
+- تصميم بوكيه ورد مخصص: https://www.boosysweets.com/flower-builder.html
+- العروض الحالية: https://www.boosysweets.com/offers.html
+- من نحن: https://www.boosysweets.com/about.html
+- التواصل: https://www.boosysweets.com/contact.html
+- خريطة الموقع (كل المنتجات): https://www.boosysweets.com/sitemap.xml
 
 ## التواصل والاستلام
 - الهاتف/واتساب: 01097238441
